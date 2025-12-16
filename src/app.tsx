@@ -10,7 +10,7 @@ function App() {
   const [isRendering, setIsRendering] = createSignal(false)
   const [renderProgress, setRenderProgress] = createSignal(0)
   const [outputFormat, setOutputFormat] = createSignal<'wav' | 'mp3' | 'opus'>('wav')
-  const [supportedFormats, setSupportedFormats] = createSignal<Array<{value: 'wav' | 'mp3' | 'opus', label: string}>>([{ value: 'wav', label: 'WAV (Uncompressed)' }])
+  const [supportedFormats, setSupportedFormats] = createSignal<Array<{ value: 'wav' | 'mp3' | 'opus', label: string }>>([{ value: 'wav', label: 'WAV (Uncompressed)' }])
 
   const trackRefs: HTMLAudioElement[] = []
   const mediaStreamDestinations: MediaStreamAudioDestinationNode[] = []
@@ -23,21 +23,21 @@ function App() {
     checkFormatSupport()
     tryLoadDefaultAudio()
   })
-  
+
   const checkFormatSupport = () => {
-    const formats: Array<{value: 'wav' | 'mp3' | 'opus', label: string, mimeType?: string}> = [
+    const formats: Array<{ value: 'wav' | 'mp3' | 'opus', label: string, mimeType?: string }> = [
       { value: 'wav', label: 'WAV (Uncompressed)' },
       { value: 'mp3', label: 'MP3 (128kbps)', mimeType: 'audio/mpeg' },
       { value: 'opus', label: 'OPUS (96kbps)', mimeType: 'audio/ogg;codecs=opus' }
     ]
-    
+
     const supported = formats.filter(format => {
       if (format.value === 'wav') return true // WAV is always supported
       return MediaRecorder.isTypeSupported(format.mimeType!)
     })
-    
+
     setSupportedFormats(supported)
-    
+
     // Ensure current format is supported, fallback to wav if not
     if (!supported.some(f => f.value === outputFormat())) {
       setOutputFormat('wav')
@@ -389,6 +389,13 @@ function App() {
     setIsRendering(true)
     setRenderProgress(0)
 
+    const sf = selectedFile()?.name
+    console.log('selectedFile', sf)
+    const tmp = sf ? sf.split(".") : null
+    const stem = tmp && tmp[0]
+      ? tmp[0].trim()
+      : "output"
+
     try {
       for (let i = 0; i < 7; i++) {
         setRenderProgress(Math.round((i / 7) * 100))
@@ -400,7 +407,7 @@ function App() {
         const url = URL.createObjectURL(encodedBlob)
         const link = document.createElement('a')
         link.href = url
-        link.download = `output${i + 1}.${selectedFormat}`
+        link.download = `${stem}-${i + 1}.${selectedFormat}`
         document.body.appendChild(link)
         link.click()
         document.body.removeChild(link)
