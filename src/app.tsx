@@ -1,5 +1,7 @@
 import { createSignal, onMount, createEffect, For } from 'solid-js'
 
+const numTracks = 4
+
 function App() {
   const [audioContext, setAudioContext] = createSignal<AudioContext | null>(null)
   const [audioBuffer, setAudioBuffer] = createSignal<AudioBuffer | null>(null)
@@ -123,9 +125,8 @@ function App() {
     const buffer = audioBuffer()
     if (!ctx || !buffer) return
 
-    const numTracks = 7
     const x = grainDuration() / 1000 // convert to seconds
-    const hopSize = (7 / 2) * x
+    const hopSize = (numTracks / 2) * x
     const trackOffset = x / 2
 
     // Clear existing nodes
@@ -297,7 +298,7 @@ function App() {
     if (!buffer) throw new Error('No audio buffer')
 
     const x = grainDuration() / 1000
-    const hopSize = (7 / 2) * x
+    const hopSize = (numTracks / 2) * x
     const trackOffset = x / 2
     const renderDuration = buffer.duration + x + (trackIndex * trackOffset)
 
@@ -397,8 +398,8 @@ function App() {
       : "output"
 
     try {
-      for (let i = 0; i < 7; i++) {
-        setRenderProgress(Math.round((i / 7) * 100))
+      for (let i = 0; i < numTracks; i++) {
+        setRenderProgress(Math.round((i / numTracks) * 100))
 
         const renderedBuffer = await renderTrack(i)
         const encodedBlob = await encodeToFormat(renderedBuffer, selectedFormat)
@@ -432,7 +433,7 @@ function App() {
         <div class="card bg-base-100 shadow-xl">
           <div class="card-body">
             <h2 class="card-title">Pulse Spreader</h2>
-            <p>Web Audio granular synthesis with 7 offset tracks</p>
+            <p>Web Audio granular synthesis with {numTracks} offset tracks</p>
 
             <div class="alert alert-info mb-4">
               <div class="flex items-center">
@@ -515,7 +516,7 @@ function App() {
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-          <For each={Array(7).fill(0)}>
+          <For each={Array(numTracks).fill(0)}>
             {(_, index) => (
               <div class="card bg-base-200 shadow-md">
                 <div class="card-body p-4">
